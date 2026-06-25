@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist Beca IDH - UMSS</title>
+
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 20px;
+        background: #f4f6f8;
+    }
+
+    h1{
+        text-align:center;
+    }
+
+    .card{
+        background:white;
+        padding:20px;
+        border-radius:12px;
+        box-shadow:0 2px 8px rgba(0,0,0,.1);
+    }
+
+    .item{
+        padding:12px;
+        border-bottom:1px solid #eee;
+        display:flex;
+        gap:10px;
+        align-items:center;
+    }
+
+    .item:last-child{
+        border-bottom:none;
+    }
+
+    .completed{
+        text-decoration: line-through;
+        color: gray;
+    }
+
+    .progress{
+        margin:20px 0;
+        font-weight:bold;
+    }
+
+    button{
+        padding:10px 15px;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+        margin-right:10px;
+    }
+
+    .btn-all{
+        background:#28a745;
+        color:white;
+    }
+
+    .btn-reset{
+        background:#dc3545;
+        color:white;
+    }
+</style>
+</head>
+<body>
+
+<h1>Checklist Beca IDH - UMSS</h1>
+
+<div class="card">
+
+    <div class="progress">
+        Completados: <span id="contador">0</span> / 12
+    </div>
+
+    <div id="lista"></div>
+
+    <br>
+
+    <button class="btn-all" onclick="marcarTodo()">
+        ✓ Marcar Todo
+    </button>
+
+    <button class="btn-reset" onclick="reiniciar()">
+        ↺ Reiniciar
+    </button>
+
+</div>
+
+<script>
+
+const documentos = [
+    "Kardex actualizado con firmas",
+    "Formulario llenado y finalizado en WEBSIS",
+    "Certificados económicos",
+    "Gestora del postulante",
+    "Gestora del responsable económico",
+    "Fotocopia de carnet del postulante",
+    "Fotocopia de carnet del responsable económico y familiar",
+    "Croquis de la vivienda del postulante",
+    "Croquis de la vivienda del responsable económico",
+    "Factura de luz o agua",
+    "Fotocopia de matrícula de inscripción",
+    "Requisito específico según modalidad de beca"
+];
+
+const lista = document.getElementById("lista");
+
+function cargar() {
+
+    lista.innerHTML = "";
+
+    documentos.forEach((doc,index)=>{
+
+        const checked =
+            localStorage.getItem("doc_"+index)==="true";
+
+        const div = document.createElement("div");
+        div.className = "item";
+
+        div.innerHTML = `
+            <input
+                type="checkbox"
+                id="c${index}"
+                ${checked ? "checked" : ""}
+            >
+
+            <label
+                for="c${index}"
+                class="${checked ? "completed" : ""}">
+                ${index+1}. ${doc}
+            </label>
+        `;
+
+        lista.appendChild(div);
+
+        const checkbox =
+            div.querySelector("input");
+
+        checkbox.addEventListener("change",()=>{
+
+            localStorage.setItem(
+                "doc_"+index,
+                checkbox.checked
+            );
+
+            cargar();
+        });
+    });
+
+    actualizarContador();
+}
+
+function actualizarContador(){
+
+    let completados = 0;
+
+    documentos.forEach((_,index)=>{
+        if(localStorage.getItem("doc_"+index)==="true"){
+            completados++;
+        }
+    });
+
+    document.getElementById("contador")
+        .textContent = completados;
+}
+
+function marcarTodo(){
+
+    documentos.forEach((_,index)=>{
+        localStorage.setItem("doc_"+index,true);
+    });
+
+    cargar();
+}
+
+function reiniciar(){
+
+    if(confirm("¿Deseas reiniciar la lista?")){
+
+        documentos.forEach((_,index)=>{
+            localStorage.removeItem("doc_"+index);
+        });
+
+        cargar();
+    }
+}
+
+cargar();
+
+</script>
+
+</body>
+</html>
